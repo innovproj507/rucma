@@ -30,12 +30,15 @@ shell's default `php` has already been switched to 8.2:
 - Watch Tailwind CSS during frontend work: `npm run watch:css`
   (source: `resources/css/input.css` → output: `public/css/tailwind.css`; views live under `app/Views`, which is the Tailwind `@source`)
 
-There are no app-specific PHPUnit tests yet — `tests/` only has the stock
-CodeIgniter examples (`unit/HealthTest`, session/database smoke tests). There are also no
-CodeIgniter migrations (`app/Database/Migrations` is empty); the schema is
-managed via raw SQL dumps in the repo root (e.g. `rucma_DB (6).sql`,
-`fase1_maestras.sql`, `db_changes_for_production_*.sql`) rather than
-`spark migrate`.
+App-specific tests live in `tests/unit` (`AccesoRutasTest`, `CertificadoModelTest`);
+there are no DB-backed tests yet (issuance/validation/consecutive logic is
+untested). Schema: `app/Database/Migrations/2026-11-30-000001_EsquemaBase`
+is an idempotent baseline (`CREATE TABLE IF NOT EXISTS` from
+`app/Database/Schema/base.sql`, structure only, no seed data). Run
+`spark migrate`; on an existing DB it only records itself. New schema changes
+go in new migrations instead of `db_changes_for_production_*.sql` (older ones
+stay as history). Real DB dumps (`rucma_DB*.sql`) are gitignored — they contain
+user password hashes.
 
 ## Architecture
 
@@ -61,9 +64,11 @@ Every office (oficina) is a tenant-like scope. Almost all operational data
 
 ### Auth, roles, and permissions
 
-- Login (`app/Controllers/Login.php`) checks `sha1(password)` against
-  `tbl_users.password` (legacy scheme, not `password_hash`/bcrypt) and, on
-  success, stores roles/permissions/office info in the session, including a
+- Login (`app/Controllers/Login.php`) verifies against
+  `tbl_users.password` with `password_verify`; legacy unsalted sha1 hashes are
+  still accepted and transparently rehashed with `password_hash` on the first
+  successful login. Attempts are throttled (5 per 5 min per IP+user) and the
+  session id is regenerated. On success it stores roles/permissions/office info in the session, including a
   random `tokens` value that `AuthFilter` treats as the "is logged in" flag.
 - `BaseController::initController()` calls `refrescarPermisos()` on **every**
   request for a logged-in user, recomputing `roles`, `permisos`, and `isAdmin`
@@ -78,12 +83,14 @@ Every office (oficina) is a tenant-like scope. Almost all operational data
   ```
   `exigirPermiso()` returns a 403 JSON response for AJAX/JSON requests or a
   redirect-with-flash for normal page loads, and returns `null` when allowed.
-- Two filters exist: `auth` (session has `tokens`) is applied globally to all
-  protected route groups in `app/Config/Filters.php`. `admin` (session
-  `isAdmin`) is registered as an alias but intentionally **not** wired into
-  `$filters` yet — fine-grained permission checks (`exigirPermiso`) are the
-  actual authorization mechanism inside controllers; `isAdmin` mainly gates
-  the office-switcher UI.
+- Two filters exist: `auth` (session has `tokens`) is **deny-by-default**: it
+  is in `$globals['before']` in `app/Config/Filters.php` with an `except` list
+  of public routes (`/`, `login`, `auth`, `logout`, `idioma/*`,
+  `consult/validate*`). A new route is protected automatically; only add to
+  `except` if it must be public. `admin` (session `isAdmin`) is registered as
+  an alias but intentionally **not** wired in — fine-grained permission checks
+  (`exigirPermiso`) are the actual authorization mechanism inside controllers;
+  `isAdmin` mainly gates the office-switcher UI.
 
 ### Certificates
 
