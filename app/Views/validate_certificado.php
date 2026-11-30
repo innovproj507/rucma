@@ -33,7 +33,7 @@
 
         <dl class="divide-y divide-gray-100 rounded-lg border border-gray-200 text-sm">
           <div class="flex justify-between px-4 py-3"><dt class="text-gray-500">Nombre</dt><dd class="font-medium text-gray-800"><?= esc($certificado->nombre . ' ' . $certificado->apellido) ?></dd></div>
-          <div class="flex justify-between px-4 py-3"><dt class="text-gray-500">Documento</dt><dd class="font-medium text-gray-800"><?= esc($certificado->dni) ?></dd></div>
+          <div class="flex justify-between px-4 py-3"><dt class="text-gray-500">Documento</dt><dd class="font-medium text-gray-800"><?= esc(\App\Models\CertificadoModel::enmascararDocumento((string) $certificado->dni)) ?></dd></div>
           <div class="flex justify-between px-4 py-3"><dt class="text-gray-500">Curso</dt><dd class="text-right font-medium text-gray-800"><?= esc($certificado->nombreCursoIngesEmitido ?: $certificado->nombreCursoEmitido) ?></dd></div>
           <div class="flex justify-between px-4 py-3"><dt class="text-gray-500">Código</dt><dd class="font-mono font-medium text-gray-800"><?= esc($certificado->codigo) ?></dd></div>
           <div class="flex justify-between px-4 py-3"><dt class="text-gray-500">Oficina</dt><dd class="font-medium text-gray-800"><?= esc($certificado->oficinaNombre ?? '-') ?></dd></div>

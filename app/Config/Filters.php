@@ -79,11 +79,14 @@ class Filters extends BaseFilters
         'before' => [
             // 'honeypot',
             'csrf',
+            // Deny-by-default: 'auth' protege TODAS las rutas salvo las publicas
+            // listadas en 'except'. Una ruta nueva queda protegida sin registrarla.
+            'auth' => ['except' => ['/', 'login', 'auth', 'logout', 'idioma/*', 'consult/validate', 'consult/validate/*']],
             // 'invalidchars',
         ],
         'after' => [
             // 'honeypot',
-            // 'secureheaders',
+            'secureheaders',
         ],
     ];
 
@@ -111,9 +114,5 @@ class Filters extends BaseFilters
      *
      * @var array<string, array<string, list<string>>>
      */
-    public array $filters = [
-        'auth' => ['before' => [
-            'dashboard', 'students', 'students/*', 'certificados', 'certificados/*', 'certificates', 'certificates/*', 'reportes', 'reportes/*', 'cursos', 'cursos/*', 'plantillas', 'plantillas/*', 'oficina-vista/*', 'usuarios', 'usuarios/*', 'roles', 'roles/*',
-        ]],
-    ];
+    public array $filters = [];
 }

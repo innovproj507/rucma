@@ -21,6 +21,7 @@ return [
     'ingreseusuario' => "Ingrese correo o usuario",
     'ingreseContreasena' => "Ingrese Contraseña",
     'login' => "Ingresar",
+    'tooManyAttempts' => "Demasiados intentos. Intente de nuevo en unos minutos.",
     'wrongPassword' => "Contraseña incorrecta",
     'userNotFound' => "Usuario no encontrado",
 ];

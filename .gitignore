@@ -20,3 +20,6 @@
 *.code-workspace
 .vscode/
 .idea/
+
+# Dumps con datos reales (hashes de usuarios)
+/rucma_DB*.sql

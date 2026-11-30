@@ -24,6 +24,11 @@ class Validate extends BaseController
 
     public function certificado(string $codigo)
     {
+        // Evita enumeracion de codigos: 30 consultas por minuto por IP.
+        if (!service('throttler')->check('validate_' . md5($this->request->getIPAddress()), 30, 60)) {
+            return $this->response->setStatusCode(429)->setBody('Too many requests');
+        }
+
         $certificado = (new CertificadoModel())->validarPorCodigo($codigo);
 
         return view('validate_certificado', [

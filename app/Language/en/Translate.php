@@ -20,6 +20,7 @@ return [
     'ingreseusuario' => "Enter email or username",
     'ingreseContreasena' => "Enter Password",
     'login' => "Login",
+    'tooManyAttempts' => "Too many attempts. Try again in a few minutes.",
     'wrongPassword' => "Wrong Password",
     'userNotFound' => "User not Found"
 

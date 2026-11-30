@@ -136,7 +136,7 @@ class Usuario extends BaseController
             'estado'    => $post['estado'] ?? 'A',
         ];
         if (!empty($post['password'])) {
-            $data['password'] = sha1($post['password']);
+            $data['password'] = password_hash($post['password'], PASSWORD_DEFAULT);
         }
 
         try {

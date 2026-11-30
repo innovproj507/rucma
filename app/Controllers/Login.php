@@ -18,12 +18,26 @@ class Login extends BaseController
         $session = session();
         $model = new UserModel();
 
-        $pUser = $this->request->getPost('user');
-        $user = $model->findActiveByUsername((string) $pUser);
+        $pUser = (string) $this->request->getPost('user');
+
+        // Limite de intentos por IP + usuario: 5 intentos, recargando durante 5 min.
+        $claveThrottle = 'login_' . md5($this->request->getIPAddress() . '|' . strtolower($pUser));
+        if (!service('throttler')->check($claveThrottle, 5, 300)) {
+            $session->setFlashdata('msg', lang('Translate.tooManyAttempts'));
+            return redirect()->to('/login');
+        }
+
+        $user = $model->findActiveByUsername($pUser);
 
         if ($user) {
-            $pPass = sha1(strval($this->request->getPost('pass')));
-            if ($pPass === $user->password) {
+            $pPassPlano = strval($this->request->getPost('pass'));
+            if ($this->verificarPassword($pPassPlano, (string) $user->password)) {
+                // Migra hashes legacy (sha1) o desactualizados a password_hash.
+                if (!$this->esHashModerno((string) $user->password) || password_needs_rehash((string) $user->password, PASSWORD_DEFAULT)) {
+                    $model->update($user->idUser, ['password' => password_hash($pPassPlano, PASSWORD_DEFAULT)]);
+                }
+                // Evita session fixation: nuevo id de sesion tras autenticarse.
+                $session->regenerate(true);
                 $model->touchLastAccess($user->idUser);
                 $roles = $model->getRoles($user->idUser);
                 $roleNames = array_map(fn ($r) => $r->nombre, $roles);
@@ -68,5 +82,19 @@ class Login extends BaseController
         $session = session();
         $session->destroy();
         return redirect()->to('/login');
+    }
+
+    private function esHashModerno(string $hash): bool
+    {
+        return str_starts_with($hash, '$2y$') || str_starts_with($hash, '$argon2');
+    }
+
+    private function verificarPassword(string $plano, string $hash): bool
+    {
+        if ($this->esHashModerno($hash)) {
+            return password_verify($plano, $hash);
+        }
+        // Legacy: sha1 sin sal (se migra al primer login exitoso).
+        return hash_equals(strtolower($hash), sha1($plano));
     }
 }

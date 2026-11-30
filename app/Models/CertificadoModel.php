@@ -25,6 +25,17 @@ class CertificadoModel extends Model
         'DA','DB','DC','DD','DE','DF','DG','DH','DI','DJ','DK','DL','DM','DN','DO','DP','DQ','DR','DS','DT','DU','DV','DW','DX','DY','DZ',
     ];
 
+    // Muestra solo los ultimos 4 caracteres del documento en la verificacion publica.
+    public static function enmascararDocumento(string $doc): string
+    {
+        $doc = trim($doc);
+        $largo = mb_strlen($doc);
+        if ($largo <= 4) {
+            return str_repeat('*', $largo);
+        }
+        return str_repeat('*', $largo - 4) . mb_substr($doc, -4);
+    }
+
     public function categorias()
     {
         return $this->db->table('tbl_categoria')->where('estado', 'A')->orderBy('idCategoria')->get()->getResult();
@@ -180,7 +191,7 @@ class CertificadoModel extends Model
         $modalidad = $this->db->table('tbl_modalidad')->where('idModalidad', $datos['idModalidad'])->get()->getRow();
 
         $codigo = $this->generarCodigo($datos['idOficina'], $datos['idCurso']);
-        $salt = bin2hex(random_bytes(3));
+        $salt = bin2hex(random_bytes(5)); // 10 hex: cabe en tbl_certificados.code varchar(10)
         $hashcode = hash('sha512', $codigo . $salt);
 
         $registro = [
