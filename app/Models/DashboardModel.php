@@ -184,4 +184,72 @@ class DashboardModel extends Model
 
         return $builder->orderBy('c.idCertificado', 'DESC')->limit($limit)->get()->getResult();
     }
+
+    // Certificados emitidos por dia del mes actual: arreglo [1..N] (N = dias del
+    // mes, o el dia de hoy si se prefiere cortar), con 0 en los dias sin emision.
+    public function certificadosPorDia(?int $idOficina = null): array
+    {
+        $builder = $this->db->table('tbl_certificados')
+            ->select('DAY(fechaEmision) AS dia, COUNT(*) AS total', false)
+            ->where('estado', 'E')
+            ->where('fechaEmision >=', date('Y-m-01'))
+            ->where('fechaEmision <=', date('Y-m-t'))
+            ->groupBy('dia');
+        if ($idOficina) {
+            $builder->where('idOficina', $idOficina);
+        }
+
+        $porDia = array_fill(1, (int) date('t'), 0);
+        foreach ($builder->get()->getResult() as $f) {
+            $porDia[(int) $f->dia] = (int) $f->total;
+        }
+        return $porDia;
+    }
+
+    // Cantidad de certificados por estado: ['E' => emitidos, 'C' => cancelados].
+    public function certificadosPorEstado(?int $idOficina = null): array
+    {
+        $builder = $this->db->table('tbl_certificados')
+            ->select('estado, COUNT(*) AS total')
+            ->groupBy('estado');
+        if ($idOficina) {
+            $builder->where('idOficina', $idOficina);
+        }
+
+        $resultado = ['E' => 0, 'C' => 0];
+        foreach ($builder->get()->getResult() as $f) {
+            $resultado[$f->estado] = (int) $f->total;
+        }
+        return $resultado;
+    }
+
+    // Cursos mas emitidos (certificados vigentes), usando el nombre congelado
+    // en el certificado al emitirlo.
+    public function topCursos(int $limit = 5, ?int $idOficina = null): array
+    {
+        $builder = $this->db->table('tbl_certificados')
+            ->select('nombreCursoEmitido AS nombre, COUNT(*) AS total')
+            ->where('estado', 'E')
+            ->groupBy('nombreCursoEmitido')
+            ->orderBy('total', 'DESC')
+            ->limit($limit);
+        if ($idOficina) {
+            $builder->where('idOficina', $idOficina);
+        }
+        return $builder->get()->getResult();
+    }
+
+    // Certificados vigentes por categoria emitida (New / Refresher, etc.).
+    public function certificadosPorCategoria(?int $idOficina = null): array
+    {
+        $builder = $this->db->table('tbl_certificados')
+            ->select("COALESCE(NULLIF(categoriaEmitida, ''), '-') AS nombre, COUNT(*) AS total", false)
+            ->where('estado', 'E')
+            ->groupBy('nombre')
+            ->orderBy('total', 'DESC');
+        if ($idOficina) {
+            $builder->where('idOficina', $idOficina);
+        }
+        return $builder->get()->getResult();
+    }
 }

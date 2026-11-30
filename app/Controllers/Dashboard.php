@@ -34,6 +34,11 @@ class Dashboard extends BaseController
         $data['porOficina'] = $idOficina === null ? $model->certificadosPorOficina() : null;
         $data['porMes']     = $model->certificadosPorMes(4, $idOficina);
         $data['ultimos']    = $model->ultimosCertificados(8, $idOficina);
+        $data['porDia']       = $model->certificadosPorDia($idOficina);
+        $data['porEstado']    = $model->certificadosPorEstado($idOficina);
+        $data['topCursos']    = $model->topCursos(5, $idOficina);
+        $data['porCategoria'] = $model->certificadosPorCategoria($idOficina);
+        $data['porMesLargo']  = $model->certificadosPorMes(6, $idOficina);
 
         $data['isAdmin'] = $isAdmin;
         if ($isAdmin) {

@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'DailyIssuance' => 'Issued this month',
+    'StatusBreakdown' => 'Certificates by status',
+    'Issued' => 'Issued',
+    'Cancelled' => 'Cancelled',
+    'TopCourses' => 'Top 5 courses',
+    'ByCategory' => 'By category',
+    'VsLastMonth' => 'vs last month',
+    'OfMonth' => 'of {n} this month',
+    'TotalLabel' => 'total',
+    'NoData' => 'No data yet.',
+    'CertificatesMonth' => 'Certificates this month',
+    'StudentsRegistered' => 'registered students',
     'Welcome'               => 'Welcome,',
     'Subtitle'               => 'Certification system overview',
     'CertificatesToday'      => 'Certificates Today',

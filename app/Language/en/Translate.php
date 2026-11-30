@@ -2,6 +2,10 @@
 
 // override core en language system validation or define your own en language validation message
 return [
+    'SectionOperation' => "Operations",
+    'SectionAdmin' => "Administration",
+    'Tagline' => "Certificate management",
+    'SearchPlaceholder' => "Search student, ID or code...",
     'Home' => "Home",
     'CreateCertificates' => "Create Certificates",
     'Certificates' => "Certificates",

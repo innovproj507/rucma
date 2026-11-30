@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'DailyIssuance' => 'Emisión del mes',
+    'StatusBreakdown' => 'Certificados por estado',
+    'Issued' => 'Emitidos',
+    'Cancelled' => 'Cancelados',
+    'TopCourses' => 'Top 5 cursos',
+    'ByCategory' => 'Por categoría',
+    'VsLastMonth' => 'vs mes anterior',
+    'OfMonth' => 'de {n} este mes',
+    'TotalLabel' => 'total',
+    'NoData' => 'Aún no hay datos.',
+    'CertificatesMonth' => 'Certificados este mes',
+    'StudentsRegistered' => 'estudiantes registrados',
     'Welcome'               => 'Bienvenido,',
     'Subtitle'               => 'Resumen del sistema de certificación',
     'CertificatesToday'      => 'Certificados Hoy',

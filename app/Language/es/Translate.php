@@ -3,6 +3,10 @@
 // Version en espanol de app/Language/en/Translate.php -- mantener las mismas
 // claves en ambos archivos.
 return [
+    'SectionOperation' => "Operación",
+    'SectionAdmin' => "Administración",
+    'Tagline' => "Gestión de certificados",
+    'SearchPlaceholder' => "Buscar estudiante, documento o código...",
     'Home' => "Inicio",
     'CreateCertificates' => "Crear Certificados",
     'Certificates' => "Certificados",
