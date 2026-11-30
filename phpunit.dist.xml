@@ -52,13 +52,16 @@
         <!-- Directory containing the front controller (index.php) -->
         <const name="PUBLICPATH" value="./public/"/>
         <!-- Database configuration -->
-        <!-- Uncomment to provide your own database for testing
-            <env name="database.tests.hostname" value="localhost"/>
-            <env name="database.tests.database" value="tests"/>
-            <env name="database.tests.username" value="tests_user"/>
-            <env name="database.tests.password" value=""/>
-            <env name="database.tests.DBDriver" value="MySQLi"/>
-            <env name="database.tests.DBPrefix" value="tests_"/>
-            -->
+        <!-- BD de pruebas MySQL. Crear antes: CREATE DATABASE rucma_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
+             La migracion EsquemaBase crea las tablas. Nunca apunta a rucma2. -->
+        <env name="database.tests.hostname" value="localhost"/>
+        <env name="database.tests.database" value="rucma_test"/>
+        <env name="database.tests.username" value="root"/>
+        <env name="database.tests.password" value=""/>
+        <env name="database.tests.DBDriver" value="MySQLi"/>
+        <env name="database.tests.DBPrefix" value=""/>
+        <env name="database.tests.charset" value="utf8mb4"/>
+        <env name="database.tests.DBCollat" value="utf8mb4_unicode_ci"/>
+        <env name="database.tests.port" value="3306"/>
     </php>
 </phpunit>
