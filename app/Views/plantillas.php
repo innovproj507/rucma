@@ -1,8 +1,8 @@
 <div class="p-4 md:p-6">
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <h1 class="text-xl font-semibold text-gray-800"><?= lang('Plantillas.Title') ?></h1>
+    <h1 class="text-2xl font-bold text-brand-900"><?= lang('Plantillas.Title') ?></h1>
     <button type="button" onclick="nuevaPlantilla();"
-            class="inline-flex items-center gap-2 rounded-md bg-brand-900 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800">
+            class="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-600">
       <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
       <?= lang('Plantillas.AddTemplate') ?>
     </button>

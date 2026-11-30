@@ -2,7 +2,7 @@
   <div class="flex items-center justify-between">
     <div>
       <a href="/plantillas" class="text-sm text-brand-600 hover:text-brand-900">&larr; <?= lang('PlantillaEditor.BackToTemplates') ?></a>
-      <h1 class="text-xl font-semibold text-gray-800"><?= lang('PlantillaEditor.EditorTitle') ?> <?= esc($plantilla->nombre) ?></h1>
+      <h1 class="text-2xl font-bold text-brand-900"><?= lang('PlantillaEditor.EditorTitle') ?> <?= esc($plantilla->nombre) ?></h1>
     </div>
     <div class="flex gap-2">
       <button type="button" onclick="vistaPrevia();" class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"><?= lang('PlantillaEditor.PreviewPdf') ?></button>

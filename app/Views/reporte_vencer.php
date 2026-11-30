@@ -1,5 +1,5 @@
 <div class="p-4 md:p-6">
-  <h1 class="text-xl font-semibold text-gray-800"><?= lang('Reportes.Title') ?></h1>
+  <h1 class="text-2xl font-bold text-brand-900"><?= lang('Reportes.Title') ?></h1>
 
   <div class="mt-4"><?= view('reportes_tabs', ['tab' => $tab]) ?></div>
 

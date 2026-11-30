@@ -1,6 +1,6 @@
 <div class="p-4 md:p-6">
   <a href="/roles" class="text-sm text-brand-600 hover:text-brand-900">&larr; <?= lang('Roles.BackToRoles') ?></a>
-  <h1 class="mt-1 text-xl font-semibold text-gray-800"><?= $rol->idRol ? lang('Roles.EditRole') : lang('Roles.AddRole') ?></h1>
+  <h1 class="mt-1 text-2xl font-bold text-brand-900"><?= $rol->idRol ? lang('Roles.EditRole') : lang('Roles.AddRole') ?></h1>
 
   <form id="formRol" class="mt-4 space-y-6">
     <?= csrf_field() ?>

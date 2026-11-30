@@ -1,5 +1,5 @@
 <div class="p-4 md:p-6 max-w-4xl">
-  <h1 class="text-xl font-semibold text-gray-800"><?php echo lang('Translate.CreateCertificates'); ?></h1>
+  <h1 class="text-2xl font-bold text-brand-900"><?php echo lang('Translate.CreateCertificates'); ?></h1>
 
   <?php if ($sinOficina) { ?>
   <div class="mt-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">

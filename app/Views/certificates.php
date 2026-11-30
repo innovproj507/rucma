@@ -1,6 +1,6 @@
 <div class="p-4 md:p-6">
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <h1 class="text-xl font-semibold text-gray-800"><?= lang('Translate.Certificates') ?></h1>
+    <h1 class="text-2xl font-bold text-brand-900"><?= lang('Translate.Certificates') ?></h1>
   </div>
 
   <div class="mt-4 flex flex-wrap items-end gap-3">
