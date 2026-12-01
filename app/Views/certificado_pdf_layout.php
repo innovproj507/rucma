@@ -11,9 +11,12 @@ $mm = function (array $pos) {
 // nombre baja cuando el nombre ocupa dos lineas ($dy se calcula en el bloque
 // del nombre).
 $dy = 0.0;
-$mmAbajo = function (array $pos) use ($mm, &$dy) {
+// $holgura: mm de espacio libre que el elemento ya tiene arriba (el hueco entre
+// las normas y las fechas) y que absorbe parte del desplazamiento -- asi el
+// detalle y la resolucion no se pegan al QR y las firmas.
+$mmAbajo = function (array $pos, float $holgura = 0) use ($mm, &$dy) {
     $p = $mm($pos);
-    $p['top'] = round($p['top'] + $dy, 2);
+    $p['top'] = round($p['top'] + max(0, $dy - $holgura), 2);
     return $p;
 };
 // Estilo inline de tamano de letra por elemento (configurable por plantilla
@@ -144,7 +147,7 @@ if (!empty($textoLegal)) { $p = $mmAbajo($layout['legal']); ?>
 <div class="el legal" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('legal') ?> <?= $esAssessment ? 'font-style:italic;' : '' ?>"><?= nl2br(esc($textoLegal)) ?></div>
 <?php } ?>
 
-<?php $p = $mmAbajo($layout['detalle']); $colDetalle = round($p['width'] / 2, 2); ?>
+<?php $p = $mmAbajo($layout['detalle'], 10); $colDetalle = round($p['width'] / 2, 2); ?>
 <div class="el detalle" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('detalle') ?>">
   <?php if (in_array($plantilla->tipoDetalle ?? 'india', \App\Models\PlantillaModel::TIPOS_DETALLE_PDE, true)) { ?>
   <p style="margin:0;">Place and date of performed: <strong><?= esc($certificado->lugarEntrega) ?>, <?= $certificado->fechaInicio ? date('M-d-Y', strtotime($certificado->fechaInicio)) : '' ?></strong></p>
@@ -195,7 +198,7 @@ if (!empty($textoLegal)) { $p = $mmAbajo($layout['legal']); ?>
   <?php } ?>
 </div>
 
-<?php if (!empty($plantilla->textoResolucion)) { $p = $mmAbajo($layout['resolucion']); ?>
+<?php if (!empty($plantilla->textoResolucion)) { $p = $mmAbajo($layout['resolucion'], 10); ?>
 <div class="el resolucion" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('resolucion') ?>"><?= nl2br(esc($plantilla->textoResolucion)) ?></div>
 <?php } ?>
 
