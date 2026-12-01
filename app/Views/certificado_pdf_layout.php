@@ -67,8 +67,18 @@ $esAssessment = in_array($plantilla->tipoDetalle ?? 'india', \App\Models\Plantil
 <?php $p = $mm($layout['certifica']); ?>
 <div class="el certifica" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('certifica') ?>"><?= esc($txt('textoCertifica', 'certifica')) ?></div>
 
-<?php $p = $mm($layout['nombre']); ?>
-<div class="el nombre" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('nombre') ?>"><?= esc($certificado->nombre . ' ' . $certificado->apellido) ?></div>
+<?php
+$p = $mm($layout['nombre']);
+$nombreCompleto = trim($certificado->nombre . ' ' . $certificado->apellido);
+// El nombre debe caber en UNA linea: si es largo, reduce la letra (nunca
+// menos de 10pt) en vez de partirlo en dos y pisar la linea del documento.
+// En mayusculas, Helvetica negrita mide ~0.72 em de ancho por caracter.
+$tamBase = (float) ($layout['nombre']['size'] ?? 20);
+$anchoPt = $p['width'] * 2.835 * 0.96; // 4% de margen de seguridad
+$tamAjustado = min($tamBase, $anchoPt / (max(1, mb_strlen($nombreCompleto)) * 0.72));
+$tamNombre = round(max(10, $tamAjustado), 1);
+?>
+<div class="el nombre" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; font-size:<?= $tamNombre ?>pt; white-space:nowrap;"><?= esc($nombreCompleto) ?></div>
 
 <?php $p = $mm($layout['documento']); ?>
 <div class="el documento" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('documento') ?> <?= $esAssessment ? 'text-align:left;' : '' ?>"><?= nl2br(esc($txt('textoDocumento', 'documento'))) ?> <?= esc($certificado->dni) ?></div>
