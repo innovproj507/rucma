@@ -7,6 +7,15 @@ $mm = function (array $pos) {
         'width' => round(($pos['w'] ?? 20) / 100 * 215.9, 2),
     ];
 };
+// Igual que $mm pero desplazado hacia abajo $dy mm: lo que va debajo del
+// nombre baja cuando el nombre ocupa dos lineas ($dy se calcula en el bloque
+// del nombre).
+$dy = 0.0;
+$mmAbajo = function (array $pos) use ($mm, &$dy) {
+    $p = $mm($pos);
+    $p['top'] = round($p['top'] + $dy, 2);
+    return $p;
+};
 // Estilo inline de tamano de letra por elemento (configurable por plantilla
 // en el editor); si no tiene "size" definido usa el tamano por defecto de la
 // clase CSS de abajo.
@@ -69,32 +78,55 @@ $esAssessment = in_array($plantilla->tipoDetalle ?? 'india', \App\Models\Plantil
 
 <?php
 $p = $mm($layout['nombre']);
-$nombreCompleto = trim($certificado->nombre . ' ' . $certificado->apellido);
-// El nombre debe caber en UNA linea: si es largo, reduce la letra (nunca
-// menos de 10pt) en vez de partirlo en dos y pisar la linea del documento.
+$nombreCompleto = mb_strtoupper(trim($certificado->nombre . ' ' . $certificado->apellido));
+// Nombre largo: mantiene la letra grande y lo parte en DOS lineas balanceadas
+// (cortando en el espacio mas cercano a la mitad); todo lo que va debajo
+// (documento, curso, detalle...) baja lo que ocupa la linea extra ($dy).
+// Solo si ni en dos lineas cabe a tamano normal, reduce la letra (min 12pt).
 // En mayusculas, Helvetica negrita mide ~0.72 em de ancho por caracter.
-$tamBase = (float) ($layout['nombre']['size'] ?? 20);
-$anchoPt = $p['width'] * 2.835 * 0.96; // 4% de margen de seguridad
-$tamAjustado = min($tamBase, $anchoPt / (max(1, mb_strlen($nombreCompleto)) * 0.72));
-$tamNombre = round(max(10, $tamAjustado), 1);
+$tamNombre = (float) ($layout['nombre']['size'] ?? 20);
+$anchoPt = $p['width'] * 2.835 * 0.94; // margen de seguridad
+$anchoDe = fn (string $t, float $tam) => mb_strlen($t) * 0.72 * $tam;
+$lineasNombre = [$nombreCompleto];
+if ($anchoDe($nombreCompleto, $tamNombre) > $anchoPt) {
+    $palabras = preg_split('/\s+/', $nombreCompleto);
+    $mejor = null;
+    for ($i = 1; $i < count($palabras); $i++) {
+        $a = implode(' ', array_slice($palabras, 0, $i));
+        $b = implode(' ', array_slice($palabras, $i));
+        $peor = max(mb_strlen($a), mb_strlen($b));
+        if ($mejor === null || $peor < $mejor[0]) {
+            $mejor = [$peor, $a, $b];
+        }
+    }
+    if ($mejor !== null) {
+        $lineasNombre = [$mejor[1], $mejor[2]];
+        $masLarga = max(mb_strlen($mejor[1]), mb_strlen($mejor[2]));
+        $tamNombre = round(max(12, min($tamNombre, $anchoPt / ($masLarga * 0.72))), 1);
+    } else {
+        // Una sola palabra enorme: solo se puede reducir la letra.
+        $tamNombre = round(max(12, min($tamNombre, $anchoPt / (mb_strlen($nombreCompleto) * 0.72))), 1);
+    }
+}
+$dy = (count($lineasNombre) - 1) * $tamNombre * 1.2 / 2.835; // mm extra que ocupa la 2a linea
 ?>
-<div class="el nombre" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; font-size:<?= $tamNombre ?>pt; white-space:nowrap;"><?= esc($nombreCompleto) ?></div>
+<div class="el nombre" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; font-size:<?= $tamNombre ?>pt; line-height:1.2;"><?= implode('<br>', array_map(fn ($l) => esc($l), $lineasNombre)) ?></div>
 
-<?php $p = $mm($layout['documento']); ?>
+<?php $p = $mmAbajo($layout['documento']); ?>
 <div class="el documento" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('documento') ?> <?= $esAssessment ? 'text-align:left;' : '' ?>"><?= nl2br(esc($txt('textoDocumento', 'documento'))) ?> <?= esc($certificado->dni) ?></div>
 
-<?php $p = $mm($layout['completo']); ?>
+<?php $p = $mmAbajo($layout['completo']); ?>
 <div class="el completo" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('completo') ?>"><?= esc($txt('textoCompleto', 'completo')) ?></div>
 
-<?php $p = $mm($layout['curso']); ?>
+<?php $p = $mmAbajo($layout['curso']); ?>
 <div class="el curso" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('curso') ?>"><?= esc($certificado->nombreCursoIngesEmitido ?: $certificado->nombreCursoEmitido) ?></div>
 
 <?php $imoModelo = \App\Models\PlantillaModel::formatoImoModelo($certificado->imoEmitido ?? null); ?>
-<?php if ($imoModelo) { $p = $mm($layout['imoModelo']); ?>
+<?php if ($imoModelo) { $p = $mmAbajo($layout['imoModelo']); ?>
 <div class="el imo-modelo" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('imoModelo') ?>"><?= esc($imoModelo) ?></div>
 <?php } ?>
 
-<?php if (!empty($certificado->nivelSTCWEmitido)) { $p = $mm($layout['subtitulo']); ?>
+<?php if (!empty($certificado->nivelSTCWEmitido)) { $p = $mmAbajo($layout['subtitulo']); ?>
 <div class="el subtitulo" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('subtitulo') ?>"><?= esc($certificado->nivelSTCWEmitido) ?></div>
 <?php } ?>
 
@@ -108,11 +140,11 @@ $tamNombre = round(max(10, $tamAjustado), 1);
 $textoLegal = $esAssessment
     ? ($plantilla->textoLegal ?? null)
     : ($certificado->reglasIngesEmitidas ?? $certificado->reglasEmitidas ?? $plantilla->textoLegal ?? null);
-if (!empty($textoLegal)) { $p = $mm($layout['legal']); ?>
+if (!empty($textoLegal)) { $p = $mmAbajo($layout['legal']); ?>
 <div class="el legal" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('legal') ?> <?= $esAssessment ? 'font-style:italic;' : '' ?>"><?= nl2br(esc($textoLegal)) ?></div>
 <?php } ?>
 
-<?php $p = $mm($layout['detalle']); $colDetalle = round($p['width'] / 2, 2); ?>
+<?php $p = $mmAbajo($layout['detalle']); $colDetalle = round($p['width'] / 2, 2); ?>
 <div class="el detalle" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('detalle') ?>">
   <?php if (in_array($plantilla->tipoDetalle ?? 'india', \App\Models\PlantillaModel::TIPOS_DETALLE_PDE, true)) { ?>
   <p style="margin:0;">Place and date of performed: <strong><?= esc($certificado->lugarEntrega) ?>, <?= $certificado->fechaInicio ? date('M-d-Y', strtotime($certificado->fechaInicio)) : '' ?></strong></p>
@@ -163,7 +195,7 @@ if (!empty($textoLegal)) { $p = $mm($layout['legal']); ?>
   <?php } ?>
 </div>
 
-<?php if (!empty($plantilla->textoResolucion)) { $p = $mm($layout['resolucion']); ?>
+<?php if (!empty($plantilla->textoResolucion)) { $p = $mmAbajo($layout['resolucion']); ?>
 <div class="el resolucion" style="top:<?= $p['top'] ?>mm; left:<?= $p['left'] ?>mm; width:<?= $p['width'] ?>mm; <?= $fs('resolucion') ?>"><?= nl2br(esc($plantilla->textoResolucion)) ?></div>
 <?php } ?>
 
